@@ -75,6 +75,25 @@ See METHODOLOGY.md for the access modes and the honest limits.
 The conformed spine joins every source on 4 keys only: `code_insee` (COG 2026),
 `code_iris` (Contours IRIS 2025), `periode`, `typologie` (plan section 2.1).
 
+## Private deployment: https://thierrylam.fr/real_estate
+
+One Cloudflare Worker, `real-estate` (`web/wrangler.toml`): HTTP Basic auth
+(`web/deploy/worker.mjs`, `auth.mjs`) in front of the static export, built with
+`BASE_PATH=/real_estate`, on the route `thierrylam.fr/real_estate*`. No workers.dev address,
+no preview URLs, `noindex` on every response, and every request (data files included) goes
+through the login first (`run_worker_first`).
+
+* **The login is never in the repo.** It lives in the GitHub repository secrets `AUTH_USER`
+  and `AUTH_PASSWORD`; `.github/workflows/deploy-site.yml` copies them into the Worker's
+  secrets on each deploy, masked in the logs. Without them the Worker answers 503 to everything.
+* **Deploy** = push to `main` touching `web/`: the workflow tests the login gate, builds, and
+  runs `wrangler deploy` with the repository secret `CLOUDFLARE_API_TOKEN` (Cloudflare token
+  template "Edit Cloudflare Workers", this account, zone thierrylam.fr).
+* **Data**: `web/public/data` is committed, because the workflow builds from it. Refresh =
+  `pipeline.cli export` locally, commit, push.
+* **Local test of the gate**: a throwaway login in `web/.dev.vars` (git-ignored), then
+  `npm run build` with `BASE_PATH=/real_estate` and `npx wrangler@4 dev`. Never the real login.
+
 ## What is deliberately NOT here
 
 * No portal scraping (SeLoger, Leboncoin...): protected databases (Cass. 2022-10-05,

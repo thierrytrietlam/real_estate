@@ -76,6 +76,12 @@ records for that feed (Licence Mobilités), with the attribution the footer rend
 The basemap is fetched by the visitor's browser from tiles.openfreemap.org, so that host sees
 the visitor's IP address and the area viewed; nothing else of the visitor leaves the page.
 
+Access: the deployed site (thierrylam.fr/real_estate) is private: HTTP Basic auth at the edge
+on every file, `X-Robots-Tag: noindex`, no workers.dev or preview address. The aggregates are
+therefore not published to the open web, and the DVF rule against search engine indexing holds
+by construction. The login exists only as GitHub and Cloudflare secrets (README, "Private
+deployment").
+
 ## 5. Polite access rules for everything we do fetch
 
 * One identified User-Agent with a contact hint (`ingestion/common.py`).
