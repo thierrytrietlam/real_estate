@@ -1,0 +1,30 @@
+# Phase 2: Notaires-INSEE indices refresh (quarterly). No-op while config.insee.series is
+# empty; once verified idbanks are pinned, this refreshes mart_price_history and gate P3.
+name: Indices quarterly
+
+on:
+  schedule:
+    - cron: "23 7 5 2,5,8,11 *"
+  workflow_dispatch:
+
+jobs:
+  indices:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+      - run: uv sync
+      - run: uv run python -m pipeline.cli indices
+      - name: Rebuild history mart and export when series are configured
+        run: |
+          if [ -f data/stage/insee_index/insee_index.parquet ]; then
+            uv run python -m pipeline.cli dbt
+            uv run python -c "from ingestion.common import load_config, Paths; from backtest import p3_backcast; import sys; sys.exit(p3_backcast.run(load_config(), Paths().ensure()))"
+            uv run python -m pipeline.cli export
+          else
+            echo "no series configured yet (config/sources.yml insee.series)"
+          fi
+        env:
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "0"

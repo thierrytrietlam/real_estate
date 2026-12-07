@@ -1,0 +1,19 @@
+# Private deployment of the static site at https://thierrylam.fr/real_estate
+# One Worker: Basic auth (deploy/worker.mjs) in front of the Next static export (./out, built
+# with BASE_PATH=/real_estate). Deployed by .github/workflows/deploy-site.yml on push to main.
+# The login is NOT here: AUTH_USER and AUTH_PASSWORD are Worker secrets, fed from GitHub secrets.
+name = "real-estate"
+main = "deploy/worker.mjs"
+compatibility_date = "2026-11-01"
+account_id = "9cc0ac9c454425acad45906e2a881c64"
+
+# reachable only through the route below: no public *.workers.dev address, no preview URLs
+workers_dev = false
+preview_urls = false
+routes = [{ pattern = "thierrylam.fr/real_estate*", zone_name = "thierrylam.fr" }]
+
+[assets]
+directory = "./out"
+binding = "ASSETS"
+# every request goes through the Worker first, otherwise matching files would skip the login
+run_worker_first = true

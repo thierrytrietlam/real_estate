@@ -1,0 +1,71 @@
+[project]
+name = "french-realestate"
+version = "0.1.0"
+description = "French housing price platform: DVF sold prices, Notaires-INSEE indices, static map site. Study project."
+readme = "README.md"
+# Raised from ">=3.12,<3.13" on 2026-08-31 so this project can share the single
+# workspace virtualenv at c:/Users/lammi/endeavor/.venv (CPython 3.13.14).
+# Measured before the change: 76 of this project's 97 distributions were already
+# installed there, the whole dbt stack included -- dbt-core 1.12.0 and
+# dbt-duckdb already run on 3.13.14 in that venv -- and the remaining 20
+# (geopandas, pyogrio, pyproj, shapely, py7zr and friends) all resolve and
+# install on 3.13 with cp313 wheels.
+requires-python = ">=3.12"
+dependencies = [
+    "httpx>=0.27",
+    "pydantic>=2.7",
+    "pyyaml>=6.0",
+    "duckdb>=1.1",
+    "pyarrow>=17",
+    "pandas>=2.2",
+    "geopandas>=1.0",
+    "pyogrio>=0.9",
+    "shapely>=2.0",
+    "dbt-duckdb>=1.9",
+    "openpyxl>=3.1",
+    "py7zr>=0.21",
+]
+
+[dependency-groups]
+dev = [
+    "pytest>=8",
+    "ruff>=0.6",
+    "pre-commit>=3.7",
+]
+
+[build-system]
+requires = ["hatchling"]
+build-backend = "hatchling.build"
+
+[tool.hatch.build.targets.wheel]
+packages = ["ingestion", "spatial", "export", "backtest", "pipeline"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+
+# `-p no:benchmark` replaced `--benchmark-storage` on 2026-09-07. The intent is unchanged --
+# no test here uses the `benchmark` fixture, so this only stops a stray `.benchmarks/` from
+# coming back -- but the old flag only parses when pytest-benchmark is installed, and that
+# distribution is in neither `dependencies` nor the dev group nor `uv.lock`: it is present
+# locally only because the shared workspace venv happens to carry it. So `uv run pytest` in
+# CI aborted with `unrecognized arguments` before collecting a test, on a Windows absolute
+# path that cannot exist on ubuntu-latest. `-p no:NAME` never requires NAME to be installed.
+addopts = "-q -p no:benchmark"
+
+# Caches live in the shared workspace venv, not in this tree. `cache_dir` is resolved
+# relative to ROOTDIR, so it holds wherever pytest runs from. This project sits two levels
+# below the workspace root, hence `../../`. Deleting a cache directory never kept it away,
+# because the next run recreates it; naming the directory is the only durable fix.
+cache_dir = "../../.venv/_cache/french-realestate/pytest"
+
+# NOTE: ruff is deliberately NOT configured here. This project has a standalone
+# `ruff.toml`, which outranks pyproject.toml in ruff's config hierarchy, so a
+# `[tool.ruff]` table in this file would be silently read by nobody. The cache path
+# lives in `ruff.toml` instead.
+
+[tool.mypy]
+# Cache path only, added 2026-09-01. mypy is not in this project's workflow and no
+# .mypy_cache has existed here, but it is installed in the shared venv, so one ad-hoc run
+# would drop a cache in this directory. Unlike ruff, mypy has no competing standalone
+# config file here, so pyproject.toml is the right home for it.
+cache_dir = "../../.venv/_cache/french-realestate/mypy"

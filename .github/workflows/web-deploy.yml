@@ -1,0 +1,52 @@
+# Static site deploy to GitHub Pages (Phase 1 serving path, finding B3).
+# The data tree under web/public/data must exist (produced by the rebuild workflow's
+# export step, or downloaded from the export artifact / R2).
+name: Web deploy
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+  pages: write
+  id-token: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # the scope comes from config/sources.yml (Ile-de-France): P0's committed baseline is at
+      # that scope, so a narrower --departments here would fail P0
+      - name: Rebuild data for the site (config scope, Ile-de-France)
+        run: |
+          uv sync
+          uv run python -m pipeline.cli all
+        env:
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "0"
+      - name: Build static export
+        working-directory: web
+        env:
+          BASE_PATH: /${{ github.event.repository.name }}
+        run: |
+          npm ci || npm install
+          npm run build
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: web/out
+
+  deploy:
+    needs: build
+    runs-on: ubuntu-latest
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - id: deployment
+        uses: actions/deploy-pages@v4

@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: mart_prices
+    description: >
+      Published price cells: median, P25, P75, n by level (commune, iris, departement,
+      region), by period (year, quarter), by typology. Suppression under 5 sales (A5),
+      never the mean (A3), scope ancien only (A1).
+    tests:
+      - unique_combination:
+          combination: [level, code, period_type, periode, typologie]
+    columns:
+      - name: level
+        tests:
+          - not_null
+          - accepted_values:
+              values: [commune, iris, departement, region]
+      - name: code
+        tests: [not_null]
+      - name: period_type
+        tests:
+          - not_null
+          - accepted_values:
+              values: [year, quarter]
+      - name: periode
+        tests: [not_null]
+      - name: typologie
+        tests:
+          - not_null
+          - accepted_values:
+              values: [ensemble, appartement, maison, studio, t2, t3, t4, t5_plus]
+      - name: median_prix_m2
+        tests: [not_null]
+      - name: n_ventes
+        tests: [not_null]
+      - name: confidence
+        tests:
+          - not_null
+          - accepted_values:
+              values: [faible, standard]
+
+  - name: mart_price_history
+    description: >
+      Commune yearly medians extended back to 2000 by chaining the finest available INSEE
+      index per (commune, type_bien). Measured rows are is_estimated false; backcast rows
+      are is_estimated true and name the idbank they rode in index_used. The room typologies
+      are apartments by construction (A4), so they chain on the Appartement series.
+    tests:
+      - unique_combination:
+          combination: [code, periode, typologie]
+    columns:
+      - name: code
+        tests: [not_null]
+      - name: periode
+        tests: [not_null]
+      - name: typologie
+        tests:
+          - not_null
+          - accepted_values:
+              values: [ensemble, appartement, maison, studio, t2, t3, t4, t5_plus]
+      - name: median_prix_m2
+        tests: [not_null]
+      - name: is_estimated
+        tests: [not_null]

@@ -1,0 +1,49 @@
+{
+  "_comment": "Workplaces the commute layer is computed for. lat/lon is the office door; the router finds the real stops around it from the timetables and deducts the walk from the arrival deadline. window_hours caps the longest journey considered (6 h reaches Nancy, Lille, Le Mans, Tours from Paris).",
+  "_feeds_comment": "GTFS feeds resolved through the transport.data.gouv.fr dataset API (stable resource ids; the underlying zip URL rotates). SNCF national rail carries the long-distance legs, IDFM carries the Ile-de-France last mile. The separate 'SNCF Transilien' feed is deliberately NOT loaded: all 48,441 of its trips and all 36 route ids already exist inside IDFM with identical ids, so loading both double-counts every RER and Transilien connection. There is no national multimodal GTFS: to deepen coverage outside IDF, add the regional aggregates (Grand Est, AURA, Nouvelle Aquitaine, Pays de la Loire, Bretagne, Normandie, Centre-Val de Loire).",
+  "service_date": "auto",
+  "feeds": [
+    {
+      "name": "sncf",
+      "url": "https://www.data.gouv.fr/api/1/datasets/r/9ae758ec-cd7a-40cd-a890-bb3963224942",
+      "license": "ODbL"
+    },
+    {
+      "name": "idfm",
+      "url": "https://www.data.gouv.fr/api/1/datasets/r/413988ed-d340-467b-8be2-7b999fcd207a",
+      "license": "Licence Mobilites"
+    }
+  ],
+  "destinations": [
+    {
+      "key": "la-defense",
+      "label": "La Défense (Grande Arche)",
+      "lat": 48.8918,
+      "lon": 2.238,
+      "radius_m": 900,
+      "arrival_time": "09:00",
+      "window_hours": 6.0,
+      "stop_name_hints": ["défense", "defense"]
+    },
+    {
+      "key": "paris-chatelet",
+      "label": "Paris Châtelet-Les Halles",
+      "lat": 48.8621,
+      "lon": 2.3465,
+      "radius_m": 700,
+      "arrival_time": "09:00",
+      "window_hours": 6.0,
+      "stop_name_hints": ["châtelet", "halles"]
+    },
+    {
+      "key": "lyon-part-dieu",
+      "label": "Lyon Part-Dieu",
+      "lat": 45.7605,
+      "lon": 4.8599,
+      "radius_m": 800,
+      "arrival_time": "09:00",
+      "window_hours": 5.0,
+      "stop_name_hints": ["part-dieu"]
+    }
+  ]
+}

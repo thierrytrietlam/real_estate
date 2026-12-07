@@ -1,0 +1,39 @@
+# python
+.venv/
+__pycache__/
+*.pyc
+.pytest_cache/
+.ruff_cache/
+.coverage
+.benchmarks/
+
+# data lake (raw snapshots, parquet, warehouse) is never committed; anchored, because the
+# published aggregates in web/public/data ARE committed (the deploy workflow builds from them)
+/data/
+
+# dbt
+dbt/target/
+dbt/dbt_packages/
+dbt/logs/
+logs/
+
+# backtest outputs
+backtest/results/
+
+# web
+web/node_modules/
+web/.next/
+web/out/
+web/next-env.d.ts
+web/public/data_next/
+web/public/data_prev/
+web/public/tiles/
+web/.wrangler/
+
+# secrets: the site login lives only in GitHub and Cloudflare secrets; .dev.vars holds the
+# throwaway test login of a local `wrangler dev`
+.env
+.dev.vars
+
+# audit + verify output of the 2026-09-06 multi-agent passes, kept for reference, never committed
+.audit/

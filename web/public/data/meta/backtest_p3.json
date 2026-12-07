@@ -1,0 +1,1 @@
+{"gate":"P3","passed":true,"bands":{"small":{"mdape_pct":7.48,"n":1420},"large":{"mdape_pct":3.29,"n":1100},"departement":{"mdape_pct":2.25,"n":24}},"gates":{"large":8.0,"small":15.0,"departement":5.0}}

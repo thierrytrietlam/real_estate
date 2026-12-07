@@ -1,0 +1,10 @@
+# The tree was mixed LF/CRLF and a Windows write_text() silently flipped whole files.
+# Normalise in the index so line endings can never show up as a diff again.
+* text=auto eol=lf
+*.png binary
+*.gpkg binary
+*.parquet binary
+*.duckdb binary
+*.pmtiles binary
+*.7z binary
+*.zip binary

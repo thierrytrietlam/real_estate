@@ -1,0 +1,19 @@
+{
+  "scope": [
+    "75",
+    "77",
+    "78",
+    "91",
+    "92",
+    "93",
+    "94",
+    "95"
+  ],
+  "counts": {
+    "sales_clean": 665887,
+    "mutations_single_dwelling": 684841,
+    "cells_total": 296636,
+    "cells_commune": 71666,
+    "communes_covered": 1210
+  }
+}

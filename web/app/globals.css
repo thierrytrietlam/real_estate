@@ -1,0 +1,775 @@
+/* Light, chart-first design; tokens from the validated reference palette. */
+
+:root {
+  --page: #f9f9f7;
+  --surface: #fcfcfb;
+  --ink: #0b0b0b;
+  --ink-2: #52514e;
+  --muted: #898781;
+  --grid: #e1e0d9;
+  --baseline: #c3c2b7;
+  --accent: #2a78d6;
+  --good: #006300;
+  --critical: #d03b3b;
+  --border: rgba(11, 11, 11, 0.1);
+  --radius: 10px;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  height: 100%;
+}
+
+body {
+  font-family: system-ui, -apple-system, "Segoe UI", sans-serif;
+  background: var(--page);
+  color: var(--ink);
+  display: flex;
+  flex-direction: column;
+  font-size: 14px;
+}
+
+main {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  min-height: 0;
+}
+
+a {
+  color: inherit;
+  text-decoration: none;
+}
+
+/* ---------- header / footer ---------- */
+
+.topbar {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 7px 16px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--grid);
+}
+
+.brand a {
+  font-weight: 700;
+  font-size: 15px;
+}
+
+.brand .tag {
+  margin-left: 10px;
+  color: var(--muted);
+  font-size: 12px;
+}
+
+.topbar nav {
+  display: flex;
+  gap: 16px;
+  align-items: center;
+}
+
+.topbar nav a {
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.topbar nav a:hover {
+  color: var(--ink);
+}
+
+.freshness {
+  font-size: 12px;
+  color: var(--ink-2);
+  background: var(--page);
+  border: 1px solid var(--grid);
+  border-radius: 999px;
+  padding: 3px 10px;
+}
+
+/* every mandatory citation stays on screen, in the smallest footprint that is still legible */
+.citations {
+  padding: 4px 16px;
+  background: var(--surface);
+  border-top: 1px solid var(--grid);
+  font-size: 10.5px;
+  line-height: 1.5;
+  color: var(--ink-2);
+}
+
+/* both lines run on as one paragraph */
+.citations > div {
+  display: inline;
+}
+
+.citations > div + div::before {
+  content: " · ";
+}
+
+.citations span + span::before {
+  content: " · ";
+  color: var(--muted);
+}
+
+/* ---------- app: one filter column beside the map ---------- */
+
+.app {
+  flex: 1;
+  display: flex;
+  min-height: 0;
+}
+
+.sidebar {
+  width: 300px;
+  flex: none;
+  overflow-y: auto;
+  background: var(--surface);
+  border-right: 1px solid var(--grid);
+}
+
+/* hidden, not unmounted: the open/closed state of each section survives */
+.sidebar.collapsed {
+  display: none;
+}
+
+.side-head {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 14px;
+  background: var(--surface);
+  border-bottom: 1px solid var(--grid);
+}
+
+.side-close,
+.side-open {
+  font: inherit;
+  font-size: 12.5px;
+  border: 1px solid var(--baseline);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 4px 10px;
+  cursor: pointer;
+}
+
+.side-close:hover,
+.side-open:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+/* beside the zoom buttons, which hold the map's top-left corner */
+.side-open {
+  position: absolute;
+  top: 10px;
+  left: 50px;
+  z-index: 20;
+  font-weight: 600;
+  box-shadow: 0 2px 8px rgba(11, 11, 11, 0.12);
+}
+
+/* phones: the column slides over the map instead of squeezing it */
+@media (max-width: 700px) {
+  .app {
+    position: relative;
+  }
+
+  .sidebar {
+    position: absolute;
+    inset: 0 auto 0 0;
+    z-index: 30;
+    width: min(300px, 90%);
+    box-shadow: 0 6px 24px rgba(11, 11, 11, 0.18);
+  }
+}
+
+.side-section {
+  padding: 8px 14px 12px;
+  border-bottom: 1px solid var(--grid);
+}
+
+.side-section > summary {
+  font-weight: 700;
+  color: var(--ink);
+  cursor: pointer;
+  padding: 3px 0;
+}
+
+.side-state {
+  font-weight: 400;
+  color: var(--accent);
+}
+
+.controls,
+.commute-bar {
+  display: flex;
+  flex-direction: column;
+  gap: 11px;
+  padding-top: 8px;
+}
+
+.controls label,
+.commute-bar label {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.controls select,
+.commute-bar select {
+  font: inherit;
+  font-size: 13px;
+  padding: 6px 8px;
+  border: 1px solid var(--baseline);
+  border-radius: 8px;
+  background: var(--surface);
+  color: var(--ink);
+  width: 100%;
+}
+
+.commute-bar select:disabled {
+  color: var(--muted);
+  background: var(--page);
+}
+
+/* segmented buttons on a grid: the four levels fit the column two by two */
+.seg {
+  display: grid;
+  grid-template-columns: repeat(2, 1fr);
+  gap: 1px;
+  background: var(--baseline);
+  border: 1px solid var(--baseline);
+  border-radius: 8px;
+  overflow: hidden;
+  text-transform: none;
+  letter-spacing: 0;
+}
+
+.seg button {
+  font: inherit;
+  font-size: 12.5px;
+  font-weight: 500;
+  border: 0;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 6px 8px;
+  cursor: pointer;
+}
+
+.controls .seg button.on {
+  background: var(--accent);
+  color: #fff;
+  font-weight: 600;
+}
+
+.commute-bar .seg button.on {
+  background: #eb6834;
+  color: #fff;
+  font-weight: 600;
+}
+
+.seg button:disabled {
+  color: var(--muted);
+  cursor: not-allowed;
+}
+
+.controls .chk {
+  flex-direction: row;
+  align-items: center;
+  gap: 6px;
+  text-transform: none;
+  font-size: 12.5px;
+  color: var(--ink-2);
+  font-weight: 500;
+}
+
+.commute-summary {
+  font-size: 12.5px;
+  color: var(--ink-2);
+}
+
+.commute-block {
+  border: 1px solid var(--grid);
+  border-left: 3px solid #eb6834;
+  border-radius: 8px;
+  padding: 9px 12px;
+  background: var(--page);
+  margin-bottom: 10px;
+}
+
+/* ---------- map ---------- */
+
+.map-area {
+  position: relative;
+  flex: 1;
+  min-height: 0;
+}
+
+.map-wrap {
+  position: absolute;
+  inset: 0;
+}
+
+/* maplibre's own stylesheet forces position: relative on the container,
+   so it must be sized explicitly, never via inset */
+.map-container {
+  width: 100%;
+  height: 100%;
+}
+
+.map-tooltip {
+  position: absolute;
+  pointer-events: none;
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  padding: 7px 10px;
+  font-size: 12.5px;
+  color: var(--ink);
+  box-shadow: 0 2px 10px rgba(11, 11, 11, 0.12);
+  max-width: 260px;
+  z-index: 30;
+}
+
+.map-tooltip em {
+  color: var(--muted);
+  font-style: normal;
+}
+
+.map-error {
+  position: absolute;
+  top: 16px;
+  left: 50%;
+  transform: translateX(-50%);
+  background: var(--surface);
+  border: 1px solid var(--critical);
+  color: var(--critical);
+  border-radius: var(--radius);
+  padding: 10px 14px;
+  font-size: 13px;
+  z-index: 40;
+  max-width: 520px;
+}
+
+/* one colour bar, cut values under it: ~290 x 70 px, and it folds to its title line */
+.legend {
+  position: absolute;
+  left: 10px;
+  bottom: 10px;
+  width: 290px;
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: var(--radius);
+  box-shadow: 0 2px 8px rgba(11, 11, 11, 0.08);
+  padding: 6px 10px 7px;
+  font-size: 11px;
+  color: var(--ink-2);
+  z-index: 20;
+}
+
+.legend > summary {
+  font-weight: 700;
+  font-size: 11.5px;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.legend-level {
+  font-weight: 400;
+  color: var(--ink-2);
+}
+
+.legend-ramp {
+  display: grid;
+  height: 10px;
+  margin-top: 6px;
+  border-radius: 3px;
+  overflow: hidden;
+}
+
+.legend-ticks {
+  position: relative;
+  height: 15px;
+  font-size: 10px;
+  font-variant-numeric: tabular-nums;
+}
+
+.legend-ticks span {
+  position: absolute;
+  top: 2px;
+  transform: translateX(-50%);
+  white-space: nowrap;
+}
+
+.legend-extra {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 2px 10px;
+  margin-top: 2px;
+}
+
+.legend-extra span {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+}
+
+.legend-extra i {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  border-radius: 2px;
+  border: 1px solid var(--border);
+}
+
+.map-tooltip .tip-line {
+  display: inline-block;
+  width: 14px;
+  height: 4px;
+  border-radius: 2px;
+  margin-right: 6px;
+  vertical-align: middle;
+}
+
+.map-tooltip .tip-station,
+.station-dot {
+  display: inline-block;
+  width: 9px;
+  height: 9px;
+  border-radius: 50%;
+  background: #fff;
+  border: 2px solid #1b1b1b;
+  margin-right: 6px;
+  vertical-align: -1px;
+}
+
+.map-tooltip .tip-sep {
+  border: 0;
+  border-top: 1px solid var(--grid);
+  margin: 6px 0;
+}
+
+/* ---------- transit lines (sidebar section) ---------- */
+
+.transit {
+  font-size: 13px;
+  color: var(--ink-2);
+}
+
+.transit-all {
+  display: flex;
+  gap: 6px;
+  margin: 8px 0 4px;
+}
+
+.transit-all button {
+  font: inherit;
+  font-size: 12px;
+  border: 1px solid var(--baseline);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--ink-2);
+  padding: 3px 9px;
+  cursor: pointer;
+}
+
+.transit-all button:hover {
+  color: var(--ink);
+  border-color: var(--ink-2);
+}
+
+.transit-row {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  line-height: 1.9;
+  color: var(--ink);
+  cursor: pointer;
+}
+
+.transit-row .muted {
+  margin-left: auto;
+  font-size: 11.5px;
+  font-variant-numeric: tabular-nums;
+}
+
+/* a line badge in the line's own colour; a hidden line keeps its outline, struck through */
+.chips {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px;
+  margin: 0 0 6px 22px;
+}
+
+.chip {
+  font: inherit;
+  font-size: 11.5px;
+  font-weight: 700;
+  line-height: 1.3;
+  min-width: 28px;
+  padding: 2px 6px;
+  border: 2px solid var(--c);
+  border-radius: 6px;
+  background: var(--surface);
+  color: var(--muted);
+  text-decoration: line-through;
+  cursor: pointer;
+}
+
+.chip.on {
+  background: var(--c);
+  color: var(--c-ink);
+  text-decoration: none;
+}
+
+.transit-source {
+  margin-top: 8px;
+  font-size: 10.5px;
+  color: var(--muted);
+}
+
+/* ---------- detailed prices by typology (panel) ---------- */
+
+.typ-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 12.5px;
+  margin-bottom: 12px;
+  font-variant-numeric: tabular-nums;
+}
+
+.typ-table caption {
+  text-align: left;
+  font-size: 11.5px;
+  color: var(--muted);
+  margin-bottom: 4px;
+}
+
+.typ-table th,
+.typ-table td {
+  padding: 4px 6px;
+  border-bottom: 1px solid var(--grid);
+  text-align: right;
+}
+
+.typ-table th[scope="row"],
+.typ-table thead th:first-child {
+  text-align: left;
+  font-weight: 400;
+}
+
+.typ-table thead th {
+  color: var(--muted);
+  font-weight: 400;
+}
+
+.typ-table tr.on th,
+.typ-table tr.on td {
+  font-weight: 700;
+  color: var(--ink);
+}
+
+/* ---------- commune panel ---------- */
+
+.panel {
+  position: absolute;
+  top: 12px;
+  right: 12px;
+  bottom: 34px; /* the basemap credits stay readable under it */
+  width: 360px;
+  max-width: calc(100% - 24px);
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: var(--radius);
+  box-shadow: 0 6px 24px rgba(11, 11, 11, 0.12);
+  padding: 16px;
+  overflow-y: auto;
+  z-index: 25;
+}
+
+.panel-head {
+  display: flex;
+  justify-content: space-between;
+  align-items: flex-start;
+  margin-bottom: 12px;
+}
+
+.panel h2 {
+  margin: 0;
+  font-size: 18px;
+}
+
+.panel .sub {
+  color: var(--muted);
+  font-size: 12.5px;
+  margin-top: 2px;
+}
+
+.close {
+  font: inherit;
+  font-size: 22px;
+  line-height: 1;
+  border: 0;
+  background: none;
+  color: var(--muted);
+  cursor: pointer;
+  padding: 2px 6px;
+}
+
+.close:hover {
+  color: var(--ink);
+}
+
+.tiles {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 8px;
+  margin-bottom: 12px;
+}
+
+.tile {
+  border: 1px solid var(--grid);
+  border-radius: 8px;
+  padding: 10px 12px;
+  background: var(--page);
+}
+
+.tile.hero {
+  grid-column: 1 / -1;
+}
+
+.tile-label {
+  font-size: 11px;
+  color: var(--muted);
+  font-weight: 600;
+  text-transform: uppercase;
+  letter-spacing: 0.03em;
+}
+
+.tile-value {
+  font-size: 26px;
+  font-weight: 700;
+  margin-top: 2px;
+}
+
+.tile-value.small {
+  font-size: 16px;
+}
+
+.delta {
+  font-size: 12.5px;
+  margin-top: 3px;
+  font-weight: 600;
+}
+
+.delta.up {
+  color: var(--good);
+}
+
+.delta.down {
+  color: var(--critical);
+}
+
+.badge {
+  display: inline-block;
+  margin-top: 5px;
+  font-size: 11px;
+  border-radius: 999px;
+  padding: 2px 8px;
+  font-weight: 600;
+}
+
+.badge.ok {
+  background: rgba(12, 163, 12, 0.12);
+  color: var(--good);
+}
+
+.badge.warn {
+  background: rgba(250, 178, 25, 0.18);
+  color: #7a5200;
+}
+
+.chart {
+  width: 100%;
+  height: 260px;
+  margin: 4px 0 8px;
+}
+
+.note {
+  font-size: 12px;
+  color: var(--ink-2);
+  line-height: 1.5;
+  margin: 8px 0;
+}
+
+.muted {
+  color: var(--muted);
+}
+
+/* ---------- prose (methodology) ---------- */
+
+.prose {
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 28px 20px 60px;
+  line-height: 1.65;
+  overflow-y: auto;
+}
+
+.prose h1 {
+  font-size: 26px;
+}
+
+.prose h2 {
+  font-size: 17px;
+  margin-top: 28px;
+}
+
+.prose table {
+  border-collapse: collapse;
+  width: 100%;
+  font-size: 13px;
+}
+
+.prose th,
+.prose td {
+  border: 1px solid var(--grid);
+  padding: 7px 10px;
+  text-align: left;
+  vertical-align: top;
+}
+
+.prose th {
+  background: var(--surface);
+}
+
+.prose code {
+  background: var(--surface);
+  border: 1px solid var(--grid);
+  border-radius: 4px;
+  padding: 1px 5px;
+  font-size: 12px;
+}
+
+.empty {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: 1;
+  color: var(--ink-2);
+}

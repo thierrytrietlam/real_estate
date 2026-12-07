@@ -1,0 +1,95 @@
+# Full France rebuild: full reload of every year partition (finding O1), strict backtest
+# gates (a failed gate blocks publication), atomic swap, static export, optional R2 sync.
+name: Full rebuild
+
+on:
+  workflow_dispatch:
+    inputs:
+      departments:
+        description: "space-separated departments, empty = full France"
+        required: false
+        default: ""
+  repository_dispatch:
+    types: [dvf-release]
+
+jobs:
+  rebuild:
+    runs-on: ubuntu-latest
+    timeout-minutes: 340
+    # gh workflow run needs actions:write; without it the deploy trigger 403s, and it did so
+    # silently behind `|| true` (audit 1.2). Declared narrowly, not left to the repo default.
+    permissions:
+      contents: read
+      actions: write
+    # A boolean, never the key itself: `secrets` is not an available context in a step-level
+    # `if:` (GitHub rejected the whole file, so every dispatch read "Invalid workflow file"),
+    # and a 340 minute job that clones and `make install`s tippecanoe must not carry live R2
+    # write credentials in the environment of every step just to gate one of them.
+    env:
+      HAS_R2: ${{ secrets.R2_ACCESS_KEY_ID != '' && '1' || '' }}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v4
+        with:
+          python-version: "3.12"
+      - run: uv sync
+
+      - name: Pipeline (ingest -> spatial -> dbt -> gates -> export)
+        env:
+          FRRE_STRICT_GATES: "1"
+          FRRE_WORKERS: "4"
+          DBT_SEND_ANONYMOUS_USAGE_STATS: "0"
+        run: |
+          if [ -n "${{ github.event.inputs.departments }}" ]; then
+            uv run python -m pipeline.cli all --departments ${{ github.event.inputs.departments }} --with-p1
+          else
+            uv run python -m pipeline.cli all --full --with-p1
+          fi
+
+      - name: Build PMTiles (tippecanoe)
+        run: |
+          sudo apt-get update && sudo apt-get install -y build-essential libsqlite3-dev zlib1g-dev
+          git clone --depth 1 --branch 2.62.0 https://github.com/felt/tippecanoe.git /tmp/tippecanoe
+          make -C /tmp/tippecanoe -j2 && sudo make -C /tmp/tippecanoe install
+          uv run python -m export.build_tiles
+
+      - name: Upload marts + web data artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: export
+          path: |
+            data/export/
+            backtest/results/
+          retention-days: 30
+
+      - name: Sync snapshots and marts to R2
+        # Gate on the job-level HAS_R2, not on a variable set in this step's own env: that one
+        # is always non-empty, which silently skipped the sync while the log looked clean.
+        if: env.HAS_R2 != ''
+        env:
+          R2_ACCOUNT_ID: ${{ secrets.R2_ACCOUNT_ID }}
+          R2_BUCKET: ${{ secrets.R2_BUCKET }}
+          AWS_ACCESS_KEY_ID: ${{ secrets.R2_ACCESS_KEY_ID }}
+          AWS_SECRET_ACCESS_KEY: ${{ secrets.R2_SECRET_ACCESS_KEY }}
+          AWS_DEFAULT_REGION: auto
+        run: |
+          pip install awscli
+          aws s3 sync data/raw "s3://$R2_BUCKET/raw" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+          aws s3 sync data/export "s3://$R2_BUCKET/export" --endpoint-url "https://$R2_ACCOUNT_ID.r2.cloudflarestorage.com"
+
+      - name: Trigger web deploy
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh workflow run web-deploy.yml --ref main
+
+      # Last on purpose. `if: failure()` fires for any earlier step, but a step placed before
+      # the tile build, the upload, the R2 sync and the deploy trigger can never report them:
+      # once a step fails the ones after it are skipped, so only what ran ahead of the alert
+      # was ever covered. At the end it sees the whole job.
+      - name: Drift alert on a failed step
+        if: failure()
+        env:
+          WEBHOOK: ${{ secrets.FRRE_ALERT_WEBHOOK }}
+        run: |
+          [ -n "$WEBHOOK" ] && curl -s -X POST -H 'Content-Type: application/json' \
+            -d '{"text":"french-realestate rebuild FAILED (pipeline, gate, tiles, upload, sync or deploy), publication blocked"}' "$WEBHOOK" || true

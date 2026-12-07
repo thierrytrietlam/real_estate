@@ -1,0 +1,63 @@
+# Private site at https://thierrylam.fr/real_estate, rebuilt and redeployed on every push that
+# touches web/. The login is never in the repo: it travels from the repository secrets
+# AUTH_USER / AUTH_PASSWORD (set by the owner) into the Worker's secrets, masked in the logs.
+name: deploy-site
+
+on:
+  push:
+    branches: [main]
+    paths: ["web/**", ".github/workflows/deploy-site.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: deploy-site
+  cancel-in-progress: true
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: web
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: web/package-lock.json
+
+      - name: Check the secrets exist (names only)
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AUTH_USER: ${{ secrets.AUTH_USER }}
+          AUTH_PASSWORD: ${{ secrets.AUTH_PASSWORD }}
+        run: |
+          missing=""
+          [ -n "$CLOUDFLARE_API_TOKEN" ] || missing="$missing CLOUDFLARE_API_TOKEN"
+          [ -n "$AUTH_USER" ] || missing="$missing AUTH_USER"
+          [ -n "$AUTH_PASSWORD" ] || missing="$missing AUTH_PASSWORD"
+          if [ -n "$missing" ]; then echo "::error::repository secrets missing:$missing"; exit 1; fi
+
+      - run: npm ci
+
+      - name: Login gate tests
+        run: node --test deploy/worker.test.mjs
+
+      - name: Static export under /real_estate
+        run: npm run build
+        env:
+          BASE_PATH: /real_estate
+
+      - name: Deploy the Worker, then hand it the login
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          AUTH_USER: ${{ secrets.AUTH_USER }}
+          AUTH_PASSWORD: ${{ secrets.AUTH_PASSWORD }}
+        # the Worker refuses every request (503) until both secrets are set, so the seconds
+        # between the two steps expose nothing
+        run: |
+          npx --yes wrangler@4 deploy
+          printf '%s' "$AUTH_USER" | npx --yes wrangler@4 secret put AUTH_USER
+          printf '%s' "$AUTH_PASSWORD" | npx --yes wrangler@4 secret put AUTH_PASSWORD

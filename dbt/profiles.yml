@@ -1,0 +1,7 @@
+french_re:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "{{ env_var('FRRE_DB_PATH', 'data/warehouse/french_re.duckdb') }}"
+      threads: 4

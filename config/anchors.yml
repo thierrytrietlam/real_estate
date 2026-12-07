@@ -1,0 +1,45 @@
+# Backtest P2: published external anchors (plan section 6.2, collected 2026-08-06).
+# blocking: true anchors fail CI when the cell exists and misses tolerance.
+# Anchors whose geography is not part of the current build are reported as SKIPPED.
+
+anchors:
+  - name: versailles_appartements_2025_median
+    level: commune
+    code: "78646"
+    typologie: appartement
+    period_type: year
+    periode: "2025"
+    expected_median_eur_m2: 6138
+    tolerance_pct: 4.0
+    blocking: true
+    source: "Statistiques DVF based figure, ~1164 mutations in 2025 (April 2026 release vintage)"
+    filter_difference_note: >
+      Documented per plan 6.1: the anchor was captured on the April 2026 release; this build
+      uses the December 2025 millesime (published July 2026) with back-added late sales.
+      Decomposition on this vintage: row-level naive 6573; Etalab-style mutation aggregation
+      (all-apartment mutations, vf/sum surfaces) 6369 on 884 mutations; our stricter
+      single-dwelling rule 6393 sanity-only, 6328 after P1-P99 trim (n=816). All variants sit
+      3-7% above the older-vintage anchor, so tolerance is 4% here; the same-vintage
+      comparison is gate P1 against the current Statistiques DVF dataset.
+
+  - name: paris_appartements_2025_directional
+    level: departement
+    code: "75"
+    typologie: appartement
+    period_type: year
+    periode: "2025"
+    expected_median_eur_m2: 9575
+    tolerance_pct: 10.0
+    blocking: false
+    source: "Notaires du Grand Paris standardized ~9570-9580 (Q1 2026); our raw median differs, directional only"
+
+  - name: versailles_volume_2025
+    level: commune
+    code: "78646"
+    typologie: appartement
+    period_type: year
+    periode: "2025"
+    expected_n_min: 500
+    expected_n_max: 1400
+    blocking: false
+    source: "~1164 mutations published for 2025; our single-dwelling filter keeps a subset"

@@ -1,0 +1,19 @@
+line-length = 110
+target-version = "py312"
+
+# Cache in the shared workspace venv, 2026-09-01, so `.ruff_cache` stops appearing at this
+# project root. It has to live HERE and not in pyproject.toml's [tool.ruff]: a standalone
+# ruff.toml outranks pyproject.toml in ruff's config hierarchy, so a [tool.ruff] section
+# there is read by nobody. That was measured, not assumed -- with the setting in
+# pyproject.toml, `ruff check . --show-settings` still reported
+# `cache_dir = ".../french-realestate/.ruff_cache"` and named this file as the settings path.
+# Relative to the directory holding this file; the project sits two levels below the
+# workspace root, hence `../../`.
+cache-dir = "../../.venv/_cache/french-realestate/ruff"
+
+[lint]
+select = ["E", "F", "W", "I", "UP", "B", "SIM"]
+ignore = ["E501"]
+
+[lint.isort]
+known-first-party = ["ingestion", "spatial", "export", "backtest", "pipeline"]

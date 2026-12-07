@@ -1,0 +1,36 @@
+# Audit finding B7: COG + Contours IRIS are pinned; one annual job bumps both, reruns the
+# passage mapping and the spatial join, and reports row-level diffs before any swap.
+name: Millesime bump (annual)
+
+on:
+  schedule:
+    - cron: "41 8 15 2 *" # mid-February, after INSEE publishes the new COG
+  workflow_dispatch:
+
+permissions:
+  issues: write
+
+jobs:
+  bump-reminder:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Open the bump checklist issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh issue create \
+            --title "Millesime bump $(date +%Y): COG + Contours IRIS" \
+            --body "$(cat <<'EOF'
+          Annual pinned-millesime bump (plan finding B7):
+
+          1. config/sources.yml -> millesimes.cog: bump to the new year; pin the new
+             table de passage under insee.cog_passage_url (insee.fr COG pages).
+          2. millesimes.iris: pin the new CONTOURS-IRIS edition (geoservices.ign.fr),
+             set iris.archive_url or drop the GPKG at iris.local_path.
+          3. Run: uv run python -m pipeline.cli ingest && uv run python -m pipeline.cli spatial
+          4. Compare row counts and commune mappings against the previous build
+             (data/meta/source_state.json diffs) BEFORE swapping.
+          5. Run the full rebuild workflow; gates must stay green.
+          EOF
+          )"

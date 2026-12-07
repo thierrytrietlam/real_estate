@@ -1,0 +1,175 @@
+# Single pinned configuration file (audit finding B4: dataset URLs and millesimes pinned in one place).
+# Millesime bumps happen here, once a year, via the annual workflow.
+
+millesimes:
+  cog: 2026
+  iris: "2025-01-01"
+  dvf_note: "geo-dvf 'latest' follows the DGFiP April/October releases; the checker below detects them"
+
+run:
+  # Live check 2026-08: the geo-dvf publication is a ROLLING 5-YEAR window (2021-2025);
+  # earlier years 404. History deepens two ways: (a) each future release is snapshotted to
+  # R2 (finding B4) so the archive outgrows the window, (b) Phase 2 backcasts earlier years
+  # from the Notaires-INSEE indices with is_estimated flags (finding A6).
+  years: [2021, 2022, 2023, 2024, 2025]
+  # [] means full France (CI). Default: all of Ile-de-France, the area the transit lines cover.
+  # A bare run builds exactly this list, so keep every department the published map shows.
+  departments: ["75", "77", "78", "91", "92", "93", "94", "95"]
+  geocode_residuals: true      # residual rows only (finding O2): ~1% of DVF lacks coordinates
+
+dvf:
+  # Etalab geolocated DVF. Pattern per year: {base_url}/{year}/full.csv.gz
+  # and per department: {base_url}/{year}/departements/{dep}.csv.gz
+  base_url: "https://files.data.gouv.fr/geo-dvf/latest/csv"
+  license: "Licence Ouverte 2.0"
+  citation: "DVF - DGFiP / Etalab"
+
+geo:
+  api_base: "https://geo.api.gouv.fr"
+  license: "Licence Ouverte 2.0"
+  citation: "geo.api.gouv.fr - Etalab / INSEE"
+
+insee:
+  # Table de passage annuelle (COG harmonization, audit finding O3). Verified live 2026-08:
+  # sheet "COM", header on row 6, columns NIVGEO + CODGEO_2003..CODGEO_2026 (+ 45 ARM rows).
+  # The plan's page reference (insee.fr/fr/information/2028028) is now 404; the live page is 7671867.
+  cog_passage_url: "https://www.insee.fr/fr/statistiques/fichier/7671867/table_passage_annuelle_2026.zip"
+  cog_passage_local: "data/raw/insee/table_passage_cog.zip"
+  # Notaires-INSEE quality-constant indices, keyless BDM SDMX endpoint (verified live 2026-08).
+  # Series family 105071770 = SDMX dataflow IPLA-IPLNA-2015. Several idbanks batch with '+'.
+  bdm_sdmx_base: "https://bdm.insee.fr/series/sdmx/data/SERIES_BDM"
+  # All idbanks below were individually fetched and returned observations (base 100 = 2015,
+  # série brute, quarterly, 1992/1996-Q1 to 2026-Q1). Backcast priority:
+  # departement > region/agglo > province > national.
+  # COVERAGE LIMIT (verified): department-level indices exist for ILE-DE-FRANCE ONLY
+  # (75, 77, 78, 91, 92, 93, 94, 95). Elsewhere the finest level is region/agglo, then province.
+  # Paris (75) publishes appartements only: no maisons, no ensemble series exists.
+  series:
+    - {idbank: "010567056", label: "France metropolitaine - Appartements", level: national, code: "FM", type_bien: appartement}
+    - {idbank: "010567060", label: "France metropolitaine - Maisons", level: national, code: "FM", type_bien: maison}
+    - {idbank: "010567058", label: "France metropolitaine - Ensemble", level: national, code: "FM", type_bien: ensemble}
+    - {idbank: "010567062", label: "Province - Appartements", level: province, code: "PR", type_bien: appartement}
+    - {idbank: "010567074", label: "Province - Maisons", level: province, code: "PR", type_bien: maison}
+    - {idbank: "010567072", label: "Province - Ensemble", level: province, code: "PR", type_bien: ensemble}
+    - {idbank: "010567076", label: "Ile-de-France - Appartements", level: region, code: "11", type_bien: appartement}
+    - {idbank: "010567090", label: "Ile-de-France - Maisons", level: region, code: "11", type_bien: maison}
+    - {idbank: "010567078", label: "Ile-de-France - Ensemble", level: region, code: "11", type_bien: ensemble}
+    - {idbank: "010567012", label: "Paris - Appartements", level: departement, code: "75", type_bien: appartement}
+    - {idbank: "010567014", label: "Seine-et-Marne - Appartements", level: departement, code: "77", type_bien: appartement}
+    - {idbank: "010567018", label: "Seine-et-Marne - Maisons", level: departement, code: "77", type_bien: maison}
+    - {idbank: "010567016", label: "Seine-et-Marne - Ensemble", level: departement, code: "77", type_bien: ensemble}
+    - {idbank: "010567020", label: "Yvelines - Appartements", level: departement, code: "78", type_bien: appartement}
+    - {idbank: "010567024", label: "Yvelines - Maisons", level: departement, code: "78", type_bien: maison}
+    - {idbank: "010567022", label: "Yvelines - Ensemble", level: departement, code: "78", type_bien: ensemble}
+    - {idbank: "010567026", label: "Essonne - Appartements", level: departement, code: "91", type_bien: appartement}
+    - {idbank: "010567030", label: "Essonne - Maisons", level: departement, code: "91", type_bien: maison}
+    - {idbank: "010567028", label: "Essonne - Ensemble", level: departement, code: "91", type_bien: ensemble}
+    - {idbank: "010567032", label: "Hauts-de-Seine - Appartements", level: departement, code: "92", type_bien: appartement}
+    - {idbank: "010567036", label: "Hauts-de-Seine - Maisons", level: departement, code: "92", type_bien: maison}
+    - {idbank: "010567034", label: "Hauts-de-Seine - Ensemble", level: departement, code: "92", type_bien: ensemble}
+    - {idbank: "010567038", label: "Seine-Saint-Denis - Appartements", level: departement, code: "93", type_bien: appartement}
+    - {idbank: "010567042", label: "Seine-Saint-Denis - Maisons", level: departement, code: "93", type_bien: maison}
+    - {idbank: "010567040", label: "Seine-Saint-Denis - Ensemble", level: departement, code: "93", type_bien: ensemble}
+    - {idbank: "010567044", label: "Val-de-Marne - Appartements", level: departement, code: "94", type_bien: appartement}
+    - {idbank: "010567048", label: "Val-de-Marne - Maisons", level: departement, code: "94", type_bien: maison}
+    - {idbank: "010567046", label: "Val-de-Marne - Ensemble", level: departement, code: "94", type_bien: ensemble}
+    - {idbank: "010567050", label: "Val-d'Oise - Appartements", level: departement, code: "95", type_bien: appartement}
+    - {idbank: "010567054", label: "Val-d'Oise - Maisons", level: departement, code: "95", type_bien: maison}
+    - {idbank: "010567052", label: "Val-d'Oise - Ensemble", level: departement, code: "95", type_bien: ensemble}
+  license: "INSEE open data"
+  citation: "Indices Notaires-INSEE"
+
+iris:
+  # CONTOURS-IRIS 3-0, millesime 2025-01-01, GPKG Lambert 93 (EPSG:2154), France metropolitaine.
+  # Verified live 2026-08 via the Geoplateforme ATOM feed
+  # (https://data.geopf.fr/telechargement/resource/CONTOURS-IRIS).
+  # The archive is 7-Zip (42 MB) and expands to iris.gpkg (167 MB, 48,512 IRIS, column code_iris).
+  # Bump to _2026-01-01 on the same URL pattern at the annual millesime job.
+  archive_url: "https://data.geopf.fr/telechargement/download/CONTOURS-IRIS/CONTOURS-IRIS_3-0__GPKG_LAMB93_FXX_2025-01-01/CONTOURS-IRIS_3-0__GPKG_LAMB93_FXX_2025-01-01.7z"
+  local_path: "data/raw/iris/CONTOURS-IRIS.gpkg"
+  layer: "contours_iris"
+  license: "Licence Ouverte 2.0"
+  citation: "Contours IRIS - IGN / INSEE"
+
+geocoder:
+  # Geoplateforme geocoder (the old api-adresse.data.gouv.fr is decommissioned).
+  batch_csv_url: "https://data.geopf.fr/geocodage/search/csv/"
+  rps_limit: 40                # audit finding B2: stay under the 50 rps cap
+  chunk_rows: 100000           # batch endpoint caps at 200,000 lines / 50 MB per file
+  min_score: 0.65              # accept at housenumber or street precision, else commune fallback
+  accepted_types: ["housenumber", "street"]
+
+loyers:
+  # ANIL Carte des loyers, discovered through the stable data.gouv.fr dataset API.
+  # Verified live 2026-08: 4 CSV resources (one per typologie), 34,900 communes each,
+  # separator ';', decimal comma, and encoding LATIN-1 (UTF-8 read raises on 'Marboue').
+  datagouv_api: "https://www.data.gouv.fr/api/1"
+  dataset_slug: "carte-des-loyers-indicateurs-de-loyers-dannonce-par-commune-en-2025"
+  fallback_search: "carte des loyers indicateurs commune"
+  encoding: "latin-1"
+  csv_sep: ";"
+  license: "Licence Ouverte 2.0"
+  citation: "Estimations ANIL a partir des donnees du Groupe SeLoger et de leboncoin"
+
+quality_of_life:
+  # Option B of plan section 10: rebuild the quality of life layer from open data. Default quality layer.
+  # Pin the BPE (Base Permanente des Equipements) commune-level CSV from insee.fr and the SSMSI
+  # communal delinquency base from data.gouv.fr, then drop or point below.
+  # Verified live 2026-08. BPE: aggregated commune counts (GEO + GEO_OBJECT='COM',
+  # FACILITY_TYPE <> '_T'), 14 MB zip. Domains: A services, B commerces, C enseignement,
+  # D sante ET action sociale (restrict to SDOM D1-D3 for health), E transports (thin: taxi,
+  # aeroport, gares only), F sport/loisir/culture (F3 = culture), G tourisme.
+  bpe_url: "https://www.insee.fr/fr/statistiques/fichier/8217527/DS_BPE_CSV_FR.zip"
+  bpe_local: "data/raw/qol/DS_BPE_2025_data.csv"
+  # SSMSI: parquet, 5.2M rows, 2016-2025, code column is CODGEO_<vintage> (match by prefix).
+  # Suppression at source: cells under 5 facts over 3 successive years are 'ndiff' with a
+  # departmental mean in complement_info_taux.
+  ssmsi_url: "https://static.data.gouv.fr/resources/bases-statistiques-communale-departementale-et-regionale-de-la-delinquance-enregistree-par-la-police-et-la-gendarmerie-nationales/20260709-120017/donnee-comm-data.gouv-parquet-2025-geographie2026-produit-le2026-06-25.parquet"
+  ssmsi_local: "data/raw/qol/ssmsi_com.parquet"
+  weights:
+    transports: 1.0
+    commerces: 1.0
+    sante: 1.0
+    enseignement: 1.0
+    sports_loisirs: 1.0
+    culture: 1.0
+    securite: 1.0
+    environnement: 0.5   # partial proxy only
+
+asking:
+  # Phase 3 only. A licensed aggregator feed, never a portal scraper (Cass. 2022-10-05 n 21-16.307).
+  enabled: false
+  provider: null               # "stream_estate" | "melo" | ...
+  base_url_env: "FRRE_AGGREGATOR_BASE_URL"
+  api_key_env: "FRRE_AGGREGATOR_KEY"
+
+ville_ideale:
+  # Plan section 10: module disabled. Option A (permission) is the only route to these ratings.
+  # The permission file must exist and contain granted: true before ingest() accepts anything.
+  enabled: false
+  permission_file: "meta/permissions/ville_ideale.yml"
+  citation: "ville-ideale.fr (avec autorisation ecrite)"
+
+backtest:
+  # P1: official Etalab "Statistiques DVF" medians, same source, documented method (cap 100000).
+  # Empirical calibration (2026-08, depts 75+78): median diff 0.84%, avg 1.92%; the >3% tail
+  # concentrates in small communes because our single-dwelling rule (A2) is stricter than the
+  # official aggregation. Gate = BOTH conditions below.
+  stats_dvf_dataset_slug: "statistiques-dvf"
+  p1_min_sales: 30              # reporting floor (whole-period sales per commune)
+  p1_tolerance_pct: 3.0         # per-cell tolerance
+  p1_median_gate_pct: 3.0       # gate 1: median absolute diff across all compared cells
+  p1_offender_min_sales: 100    # gate 2 scope: communes with at least this many sales
+  p1_max_offender_share: 0.15   # gate 2: max share of >tolerance cells in that scope
+  # P3 gates (median absolute percentage error)
+  p3_gate_departement_pct: 5.0
+  p3_gate_large_commune_pct: 8.0
+  p3_gate_small_commune_pct: 15.0
+
+non_covered:
+  departments: ["57", "67", "68", "976"]
+  reason: "Regime du Livre foncier (Alsace-Moselle) et Mayotte: absents de DVF. Guyane partielle."
+
+alerts:
+  national_median_qoq_pct: 5.0   # audit finding B5
+  webhook_env: "FRRE_ALERT_WEBHOOK"

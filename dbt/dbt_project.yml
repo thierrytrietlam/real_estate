@@ -1,0 +1,29 @@
+name: french_re
+version: "1.0.0"
+profile: french_re
+
+model-paths: ["models"]
+test-paths: ["tests"]
+macro-paths: ["macros"]
+
+target-path: "target"
+clean-targets: ["target", "dbt_packages"]
+
+vars:
+  # Phase gates: flipped by the orchestrator when the matching stage data exists.
+  history_enabled: false     # Phase 2: backcast 2000-2013 via Notaires-INSEE indices
+  loyers_enabled: false      # Phase 2: ANIL carte des loyers
+  asking_enabled: false      # Phase 3: licensed aggregator feed
+  # Statistical rules (audit findings A3, A5)
+  min_cell_n: 5              # suppress below (A5)
+  low_confidence_max: 10     # 5-10 flagged low confidence, 11+ standard (A5)
+  trim_min_group: 50         # P1-P99 trim applies to groups of at least this size (A3)
+
+models:
+  french_re:
+    staging:
+      +materialized: view
+    intermediate:
+      +materialized: table
+    marts:
+      +materialized: table
