@@ -6,6 +6,9 @@ name: deploy-site
 on:
   push:
     branches: [main]
+    # GitHub skips a path filtered workflow on the very first push of a repo (the root commit
+    # has no parent to diff against): that push deployed nothing. Any later push touching these
+    # paths deploys; "Run workflow" on this workflow's Actions page deploys by hand.
     paths: ["web/**", ".github/workflows/deploy-site.yml"]
   workflow_dispatch:
 
